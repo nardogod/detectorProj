@@ -1,4 +1,4 @@
-# Renomeie para .pre-commit-config.yaml na raiz do repositório.
+# Root pre-commit config (Windows-safe local hooks).
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -6,9 +6,11 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: end-of-file-fixer
+        exclude: ^docs/protocol/
       - id: trailing-whitespace
+        exclude: ^docs/protocol/
       - id: check-added-large-files
-        args: ["--maxkb=1024"]   # impede commit de pcap e logs grandes
+        args: ["--maxkb=1024"]   # blocks large pcap/log commits
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6
@@ -31,13 +33,22 @@ repos:
         types: [python]
         pass_filenames: false
       - id: xenon
-        name: xenon (complexidade)
+        name: xenon (complexity)
         entry: uv run xenon --max-absolute B --max-modules B --max-average A src
         language: system
         types: [python]
         pass_filenames: false
       - id: heldout-guard
-        name: nada referencia data/heldout fora do final_eval
-        entry: bash -c '! grep -rn "data/heldout" src tests --include=*.py | grep -v "evaluation/final_eval.py" | grep -v "tests/evaluation/"'
-        language: system
-        pass_filenames: false
+        name: nothing references data/heldout outside final_eval
+        language: pygrep
+        entry: data/heldout
+        # Same scope as the old src/tests grep; docs/.cursor mention heldout by design.
+        files: ^(src|tests)/
+        exclude: |
+          (?x)^(
+            (.*/)?final_eval\.py|
+            \.cursorignore|
+            \.gitignore|
+            docs/|
+            \.pre-commit-config\.yaml
+          )

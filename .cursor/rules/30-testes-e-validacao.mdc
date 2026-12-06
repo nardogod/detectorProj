@@ -1,0 +1,42 @@
+---
+description: Testes, segurança e o relatório que o Cursor entrega ao fim de cada tarefa para validação.
+globs: tests/**, **/*.py
+alwaysApply: false
+---
+
+# Testes e validação
+
+## Testes
+- `pytest`; todo módulo de `src/` tem teste em `tests/` com o mesmo caminho.
+- Cobertura mínima de 85% em `src/` (o `pytest --cov` falha abaixo disso).
+- Parsers de log e o cruzamento de rótulos usam `hypothesis` para entradas estranhas
+  (campos faltando, timestamps fora de ordem, IP repetido).
+- Testes obrigatórios de guarda (criar na fase em que o módulo nasce):
+  - nenhuma coluna de `forbidden.py` aparece na tabela de features do modelo;
+  - nenhuma divisão de dados coloca o mesmo `run_id` em treino e teste;
+  - nenhum código fora de `final_eval.py` referencia `data/heldout`;
+  - `final_eval.py` recusa rodar sem `AGENTDETECT_FINAL_EVAL=1` ou com o log já preenchido.
+- Testes usam dados sintéticos pequenos em `tests/fixtures/`, nunca dados reais do lab.
+
+## Segurança
+- Regras `S` do ruff ligadas. `gitleaks` no pre-commit (chaves de API de LLM vazam fácil).
+- `uv run pip-audit` antes de fechar uma fase.
+
+## Relatório ao fim de cada tarefa
+Termine toda tarefa com este bloco, para o Leonardo colar na validação:
+
+```
+## Relatório para validação
+Fase: <F?> · Tarefa: <uma linha>
+Arquivos alterados: <saída de git diff --stat>
+Decisões tomadas: <lista curta, com o porquê>
+Pendências ou dúvidas: <lista ou "nenhuma">
+ruff check: <ok | erros>
+ruff format --check: <ok | erros>
+mypy --strict: <ok | erros>
+xenon: <ok | blocos acima do limite>
+pytest: <N passaram, N falharam, cobertura X%>
+Toquei em data/heldout? <não>
+Usei alguma feature proibida? <não>
+```
+Se algum item não estiver ok, diga isso no relatório; não esconda.

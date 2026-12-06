@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Se usar este trabalho, cite-o com os dados abaixo."
+title: "AI-agent-detection: detectando agentes de IA ofensivos no tráfego web"
+type: software
+authors:
+  - family-names: "<sobrenome>"
+    given-names: "Leonardo"
+version: 0.1.0
+date-released: "AAAA-MM-DD"
+license: MIT
+repository-code: "https://github.com/<usuario>/ai-agent-detection"
+doi: "<DOI do Zenodo, depois da primeira release>"
+keywords:
+  - ai agents
+  - intrusion detection
+  - siem
+  - owasp juice shop

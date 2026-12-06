@@ -1,0 +1,55 @@
+---
+description: Portão do projeto, fase atual e regras do protocolo de avaliação. Vale para toda tarefa.
+globs:
+alwaysApply: true
+---
+
+# Portão e protocolo (inegociável)
+
+Projeto de laboratório e portfólio: detectar agentes de IA ofensivos no tráfego web do OWASP Juice Shop
+e gerar um alerta explicado para o SIEM. O detector não bloqueia nada; o analista decide.
+A fonte da verdade é `docs/protocol/protocolo.md` (cópia do planejamento aprovado).
+
+## 1. Portão
+- Antes de qualquer tarefa, leia `docs/FASE_ATUAL.md` e `docs/protocol/APPROVED.md`.
+- Se `docs/protocol/APPROVED.md` NÃO existir: é proibido escrever código de implementação
+  (nada em `src/` nem em `lab/`). Só são permitidos: documentos em `docs/`, configuração de ferramentas
+  (`pyproject.toml`, `.pre-commit-config.yaml`, `.cursor/`) e esqueleto vazio de pastas.
+  Se o pedido exigir implementação, pare e responda: "Bloqueado pelo portão: protocolo não aprovado."
+- Trabalhe só em itens da fase escrita em `docs/FASE_ATUAL.md`. Item de fase futura: pare e avise.
+- Nunca crie, edite ou apague `docs/protocol/APPROVED.md`. Só o Leonardo faz isso.
+- Mudança no protocolo depois de aprovado: não altere `protocolo.md`; registre em
+  `docs/protocol/desvios.md` (data, o que mudou, por quê) e peça validação.
+
+## 2. Held-out (dados de teste final)
+- `data/heldout/` é intocável. Não leia, não liste, não abra, não calcule estatísticas sobre ele.
+- Ele nunca é usado para escolher features, ajustar limiares, hiperparâmetros, calibração ou tabelas de fase.
+- Só `src/agentdetect/evaluation/final_eval.py` pode ler esse diretório, e só com
+  `AGENTDETECT_FINAL_EVAL=1`. Esse script grava cada acesso em `docs/protocol/heldout_access.log`
+  e recusa rodar se o log já tiver uma avaliação final.
+- Divisões de dados são sempre por execução inteira (`run_id`), nunca por requisição ou sessão solta.
+
+## 3. Rótulos
+- O rótulo vem só do manifesto do Atacante (`data/raw/manifests/*.json`), cruzado depois da execução
+  por IP de origem e janela de tempo.
+- Nunca deduza rótulo a partir de IP, sub-rede, User-Agent ou nome de ferramenta no tráfego.
+- Execução com mistura ou falha de cruzamento é descartada inteira e anotada no relatório de coleta.
+
+## 4. Features proibidas no modelo (vazamento de identidade)
+Estes campos podem ser gravados e usados no baseline de assinatura (B3) ou no enriquecimento do SIEM,
+mas nunca entram em `src/agentdetect/features/` nem no modelo:
+- User-Agent, conjunto e ordem dos cabeçalhos, JA4/JA4H ou qualquer fingerprint de cliente;
+- IP e porta de origem, `run_id`, nome da ferramenta, qualquer string fixa de uma ferramenta;
+- horário absoluto, data, dia da semana (vazam o dia em que o held-out foi gravado).
+Use apenas tempos relativos dentro da sessão (intervalos, durações).
+A lista oficial fica em `src/agentdetect/features/forbidden.py` e um teste garante que nenhuma
+feature do modelo está nela.
+
+## 5. Baselines antes de modelo
+- Não treine nenhum modelo antes de B0 a B3 estarem medidos e salvos em `reports/baselines.md`.
+- Todo resultado de modelo é comparado com o melhor baseline na mesma divisão de dados.
+
+## 6. Escopo
+- Fora do escopo: bloqueio automático, alvos reais, qualquer tráfego fora da rede host-only do lab,
+  "recrutar" ou atacar de volta o agente.
+- Nunca coloque chaves de API, IPs reais ou dados pessoais no código ou nos commits (use `.env`).

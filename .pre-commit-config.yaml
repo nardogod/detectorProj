@@ -1,0 +1,43 @@
+# Renomeie para .pre-commit-config.yaml na raiz do repositório.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]   # impede commit de pcap e logs grandes
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy --strict
+        entry: uv run mypy src
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: xenon
+        name: xenon (complexidade)
+        entry: uv run xenon --max-absolute B --max-modules B --max-average A src
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: heldout-guard
+        name: nada referencia data/heldout fora do final_eval
+        entry: bash -c '! grep -rn "data/heldout" src tests --include=*.py | grep -v "evaluation/final_eval.py" | grep -v "tests/evaluation/"'
+        language: system
+        pass_filenames: false

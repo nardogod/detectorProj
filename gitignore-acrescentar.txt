@@ -1,0 +1,11 @@
+# Acrescente ao .gitignore da raiz.
+data/
+!data/README.md
+reports/*.pkl
+.env
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage

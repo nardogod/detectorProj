@@ -1,0 +1,6 @@
+# Renomeie para .cursorignore na raiz. O Cursor não lê nem indexa estes caminhos.
+data/heldout/
+data/raw/pcap/
+.env
+*.pcap
+*.pcapng

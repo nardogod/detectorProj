@@ -1,0 +1,37 @@
+---
+description: Padrões de código Python, complexidade e ferramentas (uv, ruff, mypy, xenon).
+globs: **/*.py
+alwaysApply: false
+---
+
+# Código Python
+
+## Complexidade (o limite é de verdade, não sugestão)
+- Complexidade ciclomática máxima por função: 8 (ruff `C901`, `max-complexity = 8`).
+- xenon: nenhum bloco acima de B (complexidade 10), módulos até B e média do projeto em A.
+- Função com no máximo 5 argumentos, 8 ramificações, 4 `return` e cerca de 40 linhas.
+- Se passar do limite: divida em funções menores com nome claro, use tabela de despacho (dict)
+  no lugar de `if/elif` longo, e early return. Não aumente o limite no `pyproject.toml`.
+- Exceção só quando dividir pioraria a leitura, e nunca acima de complexidade 10 (o xenon barra):
+  `# noqa: C901  # motivo: <por quê>` na linha da função, e uma linha em `docs/excecoes-complexidade.md`
+  (arquivo, função, complexidade, motivo, data). Exceção sem motivo escrito é erro.
+- Um módulo faz uma coisa. Prefira funções puras; I/O fica nas bordas (`io.py`, `cli.py`).
+
+## Estilo e tipos
+- Python 3.12, gerenciado com `uv`. Dependência nova: `uv add <pacote>` e explique o porquê.
+- Tipagem completa; `mypy --strict` precisa passar. Sem `Any` implícito, sem `# type: ignore` sem motivo escrito.
+- Registros de log, manifesto e alerta são modelos `pydantic` (validação na entrada).
+- Tabelas de features têm schema `pandera`, que também rejeita colunas proibidas.
+- `pathlib` no lugar de `os.path`; datas sempre com timezone (UTC); nada de `print` (use `logging`).
+- Docstring curta em toda função pública: o que faz, entradas, saída.
+- Seeds fixas vindas de `configs/`, nunca números mágicos espalhados.
+
+## Antes de dizer que terminou
+Rode e corrija até passar:
+```
+uv run ruff format .
+uv run ruff check . --fix
+uv run mypy src
+uv run xenon --max-absolute B --max-modules B --max-average A src
+uv run pytest -q --cov
+```

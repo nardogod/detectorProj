@@ -1,0 +1,87 @@
+[project]
+name = "agentdetect"
+version = "0.1.0"
+description = "Detector de agentes de IA ofensivos no tráfego web (laboratório e portfólio)"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.14",
+    "pandera>=0.36",
+]
+
+[dependency-groups]
+dev = [
+    "ruff==0.17.6",
+    "mypy==2.4.1",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "hypothesis>=6.170",
+    "xenon>=0.9.3",
+    "pre-commit>=4.7",
+    "pip-audit>=2.10",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentdetect"]
+
+# ---------- ruff: lint + format ----------
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = ["data", "notebooks"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",   # pycodestyle e pyflakes
+    "I",             # ordem dos imports
+    "C90",           # complexidade ciclomática (mccabe)
+    "PL",            # pylint: argumentos, ramificações, returns, statements
+    "B",             # bugbear
+    "UP",            # sintaxe moderna
+    "SIM", "RET",    # simplificação e returns
+    "C4", "PERF",    # comprehensions e performance
+    "PTH",           # pathlib
+    "DTZ",           # datas com timezone
+    "T20",           # sem print
+    "ERA",           # sem código comentado
+    "S",             # segurança (bandit)
+    "N",             # nomes
+    "PT",            # estilo pytest
+    "PD", "NPY",     # pandas e numpy
+    "RUF",
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 8
+max-returns = 4
+max-statements = 40
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# ---------- mypy ----------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+
+# ---------- pytest e cobertura ----------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --cov=agentdetect --cov-report=term-missing"
+
+[tool.coverage.report]
+fail_under = 85
+skip_covered = true

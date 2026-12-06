@@ -1,0 +1,56 @@
+---
+description: Reprodutibilidade, versionamento de dados e o que o repositório público precisa ter para servir de base a um paper.
+globs:
+alwaysApply: true
+---
+
+# Reprodutibilidade e publicação
+
+O repositório será público e deve permitir que outra pessoa reproduza cada número do relatório.
+
+## Manifesto por execução (fonte dos rótulos e da reprodução)
+Cada execução gera `data/raw/manifests/<run_id>.json`, validado por um modelo pydantic, com:
+`run_id`, classe, fonte (agente, ferramenta ou pessoa pseudonimizada), versão ou commit da ferramenta,
+LLM e versão do modelo, temperatura, seed, tarefa, classe de ataque, configs de taxa (threads, delay,
+rate limit, governador de ruído), limite de tokens e de tempo, IP de origem, início e fim em UTC,
+hash do snapshot do Juice Shop e sha256 de cada arquivo gravado (log do proxy, logs do Zeek, pcap).
+
+## Versionamento de dados
+- Sem DVC: o corpus é versionado por hashes. `data/MANIFEST.sha256` lista o sha256 de todo arquivo
+  em `data/raw/` e é commitado. Mudou um byte, muda o hash, e o relatório aponta a versão errada.
+- Todo artefato em `reports/` registra: commit do git, sha256 do `MANIFEST.sha256` usado e config.
+- `data/` não entra no git. O corpus publicado vai para o Zenodo junto com a release.
+
+## Held-out congelado
+- Assim que a coleta do held-out terminar, e antes do primeiro treino de qualquer modelo, grave em
+  `docs/protocol/heldout.sha256` o hash do held-out e faça commit com tag `heldout-frozen`.
+- O `final_eval.py` confere esse hash antes de rodar e recusa se não bater.
+
+## Reprodução de ponta a ponta
+- Um comando por etapa, na ordem, documentado no README: extrair, cruzar rótulos, gerar sessões,
+  features, baselines, treino, avaliação do dev, avaliação final.
+- Seeds fixas em `configs/`. Mesmo commit + mesmos dados = mesmos números (teste de regressão
+  em `tests/test_reprodutibilidade.py` com dados sintéticos).
+
+## Arquivos obrigatórios no repositório público
+- `README.md`: o problema, o modelo de ameaça (agentes de IA ofensivos e operadores pouco experientes;
+  atacantes avançados fora), a arquitetura do lab, como reproduzir, resultados com intervalos de
+  confiança, inclusive os negativos, e limitações.
+- `CITATION.cff`, `LICENSE` (MIT, para o código), `CHANGELOG.md` (Keep a Changelog, versão semântica).
+- O corpus é publicado no Zenodo sob CC BY 4.0, dito no data card e no README. Licenças decididas em 6 dez 2026.
+- `docs/data-card.md` e `docs/model-card.md`.
+- `ETHICS.md`: só laboratório isolado e alvos autorizados; nenhum dado pessoal; o corpus contém
+  payloads de ataque contra o Juice Shop e serve para pesquisa de defesa.
+- `.github/workflows/ci.yml` rodando os mesmos checks do pre-commit e os testes.
+
+## Licenças das referências (não misturar)
+- Pode reusar com atribuição no README e no cabeçalho do arquivo: ThreatDefence (MIT), Raven-Gt (MIT), PixelFX (MIT).
+- Não copie código de: AgentCapture (AGPL-3.0), CHeaT (CC BY-NC 4.0), Known Actions (sem licença).
+  Só ideias, citadas no README.
+- CyBiasBench (CC BY-NC-ND 4.0): nunca redistribuir nem publicar derivados. Só comparações agregadas citadas.
+- CSIC 2010 (GPL-3.0 no espelho): não incluir no repositório; um script baixa da fonte original.
+- JA4H (FoxIO 1.1): uso de pesquisa; citar a licença no README.
+
+## Antes de publicar o corpus
+- Rodar gitleaks sobre `data/` e remover qualquer chave, token ou IP que não seja do lab.
+- Pessoas do tráfego humano aparecem só pseudonimizadas (`humano-1`, `humano-2`), com consentimento.

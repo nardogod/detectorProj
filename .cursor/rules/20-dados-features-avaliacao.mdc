@@ -1,0 +1,48 @@
+---
+description: Regras do pipeline de dados, features, baselines, modelo, alerta e avaliação.
+globs: src/agentdetect/**, configs/**, notebooks/**
+alwaysApply: false
+---
+
+# Pipeline de dados e avaliação
+
+## Estrutura
+```
+src/agentdetect/
+  capture/     # lê logs JSON do proxy, conn.log/http.log do Zeek, log do Juice Shop
+  labeling/    # cruza manifesto do Atacante com as sessões (IP + janela de tempo)
+  sessions/    # sessão = requisições de um IP até pausa > 5 min; janelas das N primeiras
+  features/    # features por sessão; forbidden.py com a lista proibida
+  baselines/   # B0 maioria, B1 limiar de tempo, B2 taxa e 404, B3 assinatura, B4 regex, B5 Markov
+  models/      # modelo interpretável primeiro (regressão logística, árvore, random forest)
+  alerts/      # monta o alerta (JSON para o SIEM + texto) a partir da predição
+  evaluation/  # validação cruzada agrupada, deixar-um-de-fora, final_eval.py
+data/raw/  data/interim/  data/dev/  data/heldout/ (nunca tocar)
+reports/   configs/   tests/
+```
+
+## Dados
+- `data/raw/` é somente leitura. Toda transformação gera arquivo novo em `data/interim/` ou `data/dev/`.
+- Cada artefato gerado registra: hash dos dados de entrada, commit do git e config usada.
+- O pcap não alimenta o modelo; serve para refazer a extração.
+
+## Features
+- Unidade: sessão. Famílias: tempo relativo, dependência da resposta anterior, adaptação após erro,
+  cobertura (404, profundidade de caminho, entropia), payload.
+- O corpo da resposta só é usado para medir se a próxima requisição reaproveita algo dela.
+- Comece com cerca de 20 features. Feature nova precisa de uma linha em `docs/features.md`
+  dizendo a hipótese (por que separaria agente de humano/scanner).
+
+## Avaliação
+- Validação cruzada agrupada por `run_id` (5 folds) só em `data/dev/`.
+- Testes de generalização obrigatórios: deixar um agente de fora, uma ferramenta de scanner,
+  uma pessoa e uma classe de ataque inteira.
+- Métrica principal: recall de agente no agente deixado de fora com no máximo 2% das sessões humanas
+  alertadas. Secundárias: macro-F1, calibração (Brier e curva de confiabilidade), F1 nas N primeiras requisições.
+- Intervalos de confiança de 95% por bootstrap sobre execuções. Se cruzar o baseline, é empate.
+
+## Alerta
+- Campos: classe com probabilidade das 3 classes, origem, duração, nº de requisições,
+  3 motivos (features de maior peso traduzidas por template fixo), evidências (requisições-chave, link do pcap),
+  sugestões ao analista (Observar, Bloquear). "O que já tentou" e "próximos passos" só a partir da F7.
+- O alerta nunca executa ação. Ele só sugere.

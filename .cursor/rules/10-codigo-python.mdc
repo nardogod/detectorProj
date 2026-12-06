@@ -1,37 +1,39 @@
 ---
-description: Padrões de código Python, complexidade e ferramentas (uv, ruff, mypy, xenon).
+description: Python code standards, complexity limits, and tooling (venv+pip; uv optional).
 globs: **/*.py
 alwaysApply: false
 ---
 
-# Código Python
+# Python code
 
-## Complexidade (o limite é de verdade, não sugestão)
-- Complexidade ciclomática máxima por função: 8 (ruff `C901`, `max-complexity = 8`).
-- xenon: nenhum bloco acima de B (complexidade 10), módulos até B e média do projeto em A.
-- Função com no máximo 5 argumentos, 8 ramificações, 4 `return` e cerca de 40 linhas.
-- Se passar do limite: divida em funções menores com nome claro, use tabela de despacho (dict)
-  no lugar de `if/elif` longo, e early return. Não aumente o limite no `pyproject.toml`.
-- Exceção só quando dividir pioraria a leitura, e nunca acima de complexidade 10 (o xenon barra):
-  `# noqa: C901  # motivo: <por quê>` na linha da função, e uma linha em `docs/excecoes-complexidade.md`
-  (arquivo, função, complexidade, motivo, data). Exceção sem motivo escrito é erro.
-- Um módulo faz uma coisa. Prefira funções puras; I/O fica nas bordas (`io.py`, `cli.py`).
+## Complexity (hard limits)
+- Max cyclomatic complexity per function: 8 (ruff `C901`, `max-complexity = 8`).
+- xenon: no block above B (complexity 10), modules at most B, project average A.
+- At most 5 arguments, 8 branches, 4 `return`s, and about 40 statements per function.
+- If over the limit: split into smaller named functions, use a dispatch dict instead of long
+  `if/elif`, and early return. Do not raise the limit in `pyproject.toml`.
+- Exception only when splitting would hurt readability, and never above complexity 10 (xenon blocks):
+  `# noqa: C901  # reason: <why>` on the function line, plus a line in `docs/excecoes-complexidade.md`
+  (file, function, complexity, reason, date). An exception without a written reason is an error.
+- One module, one job. Prefer pure functions; I/O stays at the edges (`io.py`, `cli.py`).
 
-## Estilo e tipos
-- Python 3.12, gerenciado com `uv`. Dependência nova: `uv add <pacote>` e explique o porquê.
-- Tipagem completa; `mypy --strict` precisa passar. Sem `Any` implícito, sem `# type: ignore` sem motivo escrito.
-- Registros de log, manifesto e alerta são modelos `pydantic` (validação na entrada).
-- Tabelas de features têm schema `pandera`, que também rejeita colunas proibidas.
-- `pathlib` no lugar de `os.path`; datas sempre com timezone (UTC); nada de `print` (use `logging`).
-- Docstring curta em toda função pública: o que faz, entradas, saída.
-- Seeds fixas vindas de `configs/`, nunca números mágicos espalhados.
+## Style and types
+- Python ≥ 3.12. On Windows use `python -m venv .venv` then `pip install -e ".[dev]"`.
+  `uv` is optional when it works on the host; do not require it.
+- New dependency: add it to `pyproject.toml` and explain why; reinstall with `pip install -e ".[dev]"`.
+- Full typing; `mypy --strict` must pass. No implicit `Any`, no `# type: ignore` without a written reason.
+- Log records, manifests, and alerts are `pydantic` models (validate on input).
+- Feature tables use a `pandera` schema that also rejects forbidden columns.
+- Prefer `pathlib` over `os.path`; datetimes always timezone-aware (UTC); no `print` (use `logging`).
+- Short docstring on every public function: what it does, inputs, output.
+- Fixed seeds from `configs/`, never scattered magic numbers.
 
-## Antes de dizer que terminou
-Rode e corrija até passar:
+## Before saying you are done
+Activate `.venv`, then run until green:
 ```
-uv run ruff format .
-uv run ruff check . --fix
-uv run mypy src
-uv run xenon --max-absolute B --max-modules B --max-average A src
-uv run pytest -q --cov
+python -m ruff format .
+python -m ruff check . --fix
+python -m mypy src
+python -m xenon --max-absolute B --max-modules B --max-average A src
+python -m pytest -q --cov
 ```

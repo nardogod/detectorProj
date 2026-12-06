@@ -6,9 +6,9 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: end-of-file-fixer
-        exclude: ^docs/protocol/
+        exclude: ^(docs/protocol/|tests/fixtures/)
       - id: trailing-whitespace
-        exclude: ^docs/protocol/
+        exclude: ^(docs/protocol/|tests/fixtures/)
       - id: check-added-large-files
         args: ["--maxkb=1024"]   # blocks large pcap/log commits
 
@@ -28,22 +28,27 @@ repos:
     hooks:
       - id: mypy
         name: mypy --strict
-        entry: uv run mypy src
-        language: system
+        entry: mypy src
+        language: python
         types: [python]
         pass_filenames: false
+        additional_dependencies:
+          - mypy==2.4.1
+          - pydantic>=2.14
+          - pandera>=0.36
       - id: xenon
         name: xenon (complexity)
-        entry: uv run xenon --max-absolute B --max-modules B --max-average A src
-        language: system
+        entry: xenon --max-absolute B --max-modules B --max-average A src
+        language: python
         types: [python]
         pass_filenames: false
+        additional_dependencies:
+          - xenon>=0.9.3
       - id: heldout-guard
         name: nothing references data/heldout outside final_eval
         language: pygrep
         entry: data/heldout
-        # Same scope as the old src/tests grep; docs/.cursor mention heldout by design.
-        files: ^(src|tests)/
+        files: ^(src|tests|lab|scripts)/
         exclude: |
           (?x)^(
             (.*/)?final_eval\.py|

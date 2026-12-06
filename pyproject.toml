@@ -1,13 +1,29 @@
 [project]
 name = "agentdetect"
 version = "0.1.0"
-description = "Detector de agentes de IA ofensivos no tráfego web (laboratório e portfólio)"
+description = "Detect offensive AI agents in web traffic (lab and portfolio)"
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.14",
     "pandera>=0.36",
 ]
 
+[project.scripts]
+agentdetect = "agentdetect.cli.main:main"
+
+[project.optional-dependencies]
+dev = [
+    "ruff==0.17.6",
+    "mypy==2.4.1",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "hypothesis>=6.170",
+    "xenon>=0.9.3",
+    "pre-commit>=4.7",
+    "pip-audit>=2.10",
+]
+
+# Optional: same set for `uv sync` when uv works on the host.
 [dependency-groups]
 dev = [
     "ruff==0.17.6",
@@ -32,26 +48,26 @@ packages = ["src/agentdetect"]
 target-version = "py312"
 line-length = 100
 src = ["src", "tests"]
-extend-exclude = ["data", "notebooks"]
+extend-exclude = ["data", "notebooks", "lab"]
 
 [tool.ruff.lint]
 select = [
-    "E", "W", "F",   # pycodestyle e pyflakes
-    "I",             # ordem dos imports
-    "C90",           # complexidade ciclomática (mccabe)
-    "PL",            # pylint: argumentos, ramificações, returns, statements
-    "B",             # bugbear
-    "UP",            # sintaxe moderna
-    "SIM", "RET",    # simplificação e returns
-    "C4", "PERF",    # comprehensions e performance
-    "PTH",           # pathlib
-    "DTZ",           # datas com timezone
-    "T20",           # sem print
-    "ERA",           # sem código comentado
-    "S",             # segurança (bandit)
-    "N",             # nomes
-    "PT",            # estilo pytest
-    "PD", "NPY",     # pandas e numpy
+    "E", "W", "F",
+    "I",
+    "C90",
+    "PL",
+    "B",
+    "UP",
+    "SIM", "RET",
+    "C4", "PERF",
+    "PTH",
+    "DTZ",
+    "T20",
+    "ERA",
+    "S",
+    "N",
+    "PT",
+    "PD", "NPY",
     "RUF",
 ]
 
@@ -77,7 +93,7 @@ strict = true
 warn_unreachable = true
 plugins = ["pydantic.mypy"]
 
-# ---------- pytest e cobertura ----------
+# ---------- pytest and coverage ----------
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --cov=agentdetect --cov-report=term-missing"

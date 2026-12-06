@@ -1,6 +1,7 @@
 # From gitignore-acrescentar.txt — keep .env out of the repo.
-data/
+data/*
 !data/README.md
+
 reports/*.pkl
 .env
 .env.*

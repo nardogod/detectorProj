@@ -20,7 +20,7 @@ alwaysApply: false
 
 ## Segurança
 - Regras `S` do ruff ligadas. `gitleaks` no pre-commit (chaves de API de LLM vazam fácil).
-- `uv run pip-audit` antes de fechar uma fase.
+- `python -m pip_audit` (from the active `.venv`) before closing a phase.
 
 ## Relatório ao fim de cada tarefa
 Termine toda tarefa com este bloco, para o Leonardo colar na validação:

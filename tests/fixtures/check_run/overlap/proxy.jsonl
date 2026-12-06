@@ -1,0 +1,3 @@
+{"client_ip": "192.168.56.101", "ts_request_ms": 1796558460000, "method": "GET", "path": "/"}
+{"client_ip": "192.168.56.101", "ts_request_ms": 1796558461000, "method": "GET", "path": "/r"}
+{"client_ip": "192.168.56.102", "ts_request_ms": 1796558520000, "method": "GET", "path": "/x"}

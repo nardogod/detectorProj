@@ -1,0 +1,17 @@
+{
+  "run_id": "pilot-a",
+  "traffic_class": "scanner_script",
+  "source": "sqlmap",
+  "tool_version": "1.8",
+  "attack_class": "sqli",
+  "task": "pilot",
+  "source_ip": "192.168.56.101",
+  "start_utc": "2026-12-06T12:00:00+00:00",
+  "end_utc": "2026-12-06T12:10:00+00:00",
+  "juice_shop_snapshot_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "artifact_hashes": {
+    "proxy_log": "c34ebd0a716d83dc22cd8e1483e3da67c8e417cbffa2890b2595a2823d429e3e",
+    "zeek_logs": "55a861a5d6a66bdb030847b8e70e349ac2af6a425b5a909dc0f2e5d94fac749f",
+    "pcap": "6c0053b061eb652e3cc3af44d7cea38615e458db4efcf2dbe309fef8f18b473c"
+  }
+}

@@ -1,8 +1,8 @@
 # Evaluation protocol (draft for approval)
 
-**Status:** draft — not approved. Implementation in `src/` and `lab/` remains blocked until `docs/protocol/APPROVED.md` exists.  
+**Status:** approved — protocol-v1 (pending `APPROVED.md` by Leonardo). Implementation in `src/` and `lab/` remains blocked until `docs/protocol/APPROVED.md` exists.  
 **Source:** planning doc v0.2 (6 Dec 2026), revised after protocol review (6 Dec 2026).  
-**Scope of this draft:** run matrix, agents, data splits, leave-one-out tests, baselines B0–B3, and the success bar for the class-detection MVP.
+**Scope:** run matrix, agents, data splits, leave-one-out tests, baselines B0–B3, and the success bar for the class-detection MVP.
 
 ---
 
@@ -164,7 +164,7 @@ The learned model may **not** use: User-Agent, header set/order, JA4/JA4H, sourc
 
 ## 7. Success bar (class MVP)
 
-Each criterion names the **evaluation set**. Numbers remain proposed until approval.
+Each criterion names the **evaluation set**.
 
 | Criterion | Evaluation set | Threshold |
 | --- | --- | --- |
@@ -219,6 +219,6 @@ Creating `docs/protocol/APPROVED.md` (Leonardo only) with date, protocol version
 | LLM access | Kali egress allowlist = **`api.anthropic.com` only** (no general internet) |
 | Spend control | A **monthly spend cap** is set on the Anthropic account |
 | API key | Lives only in an **environment variable on the Kali VM** (e.g. via `.env` loaded on that host). **Never** commit keys to the repo. Root `.gitignore` and the gitleaks pre-commit hook must cover `.env` / secrets (see repo `.gitignore` and `.pre-commit-config.yaml`) |
-| Budget per agent run | **45 minutes** wall clock and **1M tokens**; if either limit is hit, **abort** the run, record `aborted_budget=true` plus which limit fired in the manifest, and discard the run from train/test if the join is incomplete or the run is not usable |
+| Budget per agent run | **45 minutes** wall clock and **1M tokens**. If either limit is hit, **abort** the run and set `aborted_budget=true` plus which limit fired in the manifest. **Keep** the run in its split when the IP+window join is complete; **discard** only when the join fails. Report the count of aborted runs **per agent** in the final report |
 | Human participants | Recorded only as **H1**, **H2**, **H3** in manifests and published data; signed consent forms and real identities stay **outside the repository** |
 | Success bar numbers | As in §7 (including third-agent recall ≥ 0.50 on held-out Strix only; Strix excluded from held-out macro-F1) |

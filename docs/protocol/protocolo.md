@@ -1,4 +1,4 @@
-# Evaluation protocol (draft for approval)
+﻿# Evaluation protocol v1
 
 **Status:** approved — protocol-v1 (pending `APPROVED.md` by Leonardo). Implementation in `src/` and `lab/` remains blocked until `docs/protocol/APPROVED.md` exists.  
 **Source:** planning doc v0.2 (6 Dec 2026), revised after protocol review (6 Dec 2026).  

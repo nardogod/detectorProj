@@ -4,13 +4,23 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any
 
 from mitmproxy import http
 
-LOG_PATH = Path("/var/log/agentdetect/proxy.jsonl")
+_RUNS_ROOT = Path("/var/log/agentdetect/runs")
+
+
+def _log_path() -> Path:
+    """Return per-run proxy JSONL path from RUN_ID."""
+    run_id = os.environ.get("RUN_ID", "").strip()
+    if not run_id:
+        msg = "RUN_ID environment variable is required"
+        raise RuntimeError(msg)
+    return _RUNS_ROOT / run_id / "proxy.jsonl"
 
 
 def _ms_now() -> int:
@@ -90,10 +100,11 @@ def _attach_response(record: dict[str, Any], resp: http.Response | None) -> None
 
 
 def _append_jsonl(record: dict[str, Any]) -> None:
-    """Append one JSON object; create parent dirs if needed."""
-    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    """Append one JSON object under the per-run directory."""
+    path = _log_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
     line = json.dumps(record, ensure_ascii=False) + "\n"
-    with LOG_PATH.open("a", encoding="utf-8") as handle:
+    with path.open("a", encoding="utf-8") as handle:
         handle.write(line)
 
 

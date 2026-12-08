@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Rotating pcap on the Analyst host-only interface.
+# Per-run pcap on the Analyst host-only interface. Requires RUN_ID.
 set -euo pipefail
+: "${RUN_ID:?RUN_ID is required (per-run capture folder)}"
 IFACE="${IFACE:-eth1}"
-OUT="${OUT:-/var/log/agentdetect/pcap}"
+OUT="${OUT:-/var/log/agentdetect/runs/${RUN_ID}}"
 mkdir -p "$OUT"
-# 100 MB files, keep 20 rotations (~2 GB cap).
+# Rotate within this run folder only (files freeze after capture stops).
 tcpdump -i "$IFACE" -n -s 0 -C 100 -W 20 -w "$OUT/capture.pcap"

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import shutil
 from pathlib import Path
 
 from agentdetect.check_run import check_run, count_join, iter_proxy_records, load_manifest
@@ -60,6 +62,38 @@ def test_count_join_ignores_other_ips() -> None:
     assert counts.matching_ip == 2
     assert counts.inside == 2
     assert counts.outside == 0
+
+
+def test_bad_ts_request_ms_reports_line(tmp_path: Path) -> None:
+    src = FIXTURES / "ok"
+    manifest_path = tmp_path / "pilot-ok.json"
+    proxy_path = tmp_path / "proxy.jsonl"
+    zeek_path = tmp_path / "zeek.logs"
+    pcap_path = tmp_path / "capture.pcap"
+    shutil.copy(src / "pilot-ok.json", manifest_path)
+    shutil.copy(src / "zeek.logs", zeek_path)
+    shutil.copy(src / "capture.pcap", pcap_path)
+    proxy_path.write_text(
+        json.dumps(
+            {
+                "client_ip": "192.168.56.101",
+                "ts_request_ms": "not-an-int",
+                "method": "GET",
+                "path": "/",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    report = check_run(
+        manifest_path,
+        proxy_path,
+        zeek_path=zeek_path,
+        pcap_path=pcap_path,
+    )
+    assert not report.passed
+    assert any("proxy: FAIL (line 1:" in line for line in report.details)
+    assert any("ts_request_ms" in line for line in report.details)
 
 
 def test_cli_check_run_exit_codes() -> None:

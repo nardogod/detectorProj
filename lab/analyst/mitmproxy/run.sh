@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# Run on Analyst VM. Listen on port 80; upstream Juice Shop at 192.168.56.20:3000.
+# Run on Analyst VM. Requires RUN_ID. Writes to /var/log/agentdetect/runs/<run_id>/.
 set -euo pipefail
-mkdir -p /var/log/agentdetect
+: "${RUN_ID:?RUN_ID is required (per-run capture folder)}"
+RUN_DIR="/var/log/agentdetect/runs/${RUN_ID}"
+mkdir -p "$RUN_DIR"
+export RUN_ID
 mitmdump \
   --mode reverse:http://192.168.56.20:3000 \
   --listen-host 192.168.56.10 \

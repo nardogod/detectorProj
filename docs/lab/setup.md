@@ -87,3 +87,15 @@ Example collection-phase nftables sketch (adjust interface / pinned Anthropic IP
 See [`lab/analyst/`](../../lab/analyst/). Path:
 
 `Kali (alias IP) → mitmproxy on 192.168.56.10:80 (--mode reverse:http://192.168.56.20:3000) → Juice Shop`
+
+### Per-run artifact files
+
+Each run writes only under `/var/log/agentdetect/runs/<run_id>/` (set `RUN_ID` when starting capture):
+
+| Path | Contents |
+| --- | --- |
+| `proxy.jsonl` | mitmproxy JSONL (request/response bodies + ms timing) |
+| `zeek/` | Zeek conn/http logs for this run |
+| `capture.pcap*` | tcpdump capture for this run |
+
+These files must not change after `end_utc`. Stop mitmproxy/Zeek/tcpdump for that `RUN_ID` before hashing. `artifact_hashes` in the manifest always points at these per-run files (never a shared global log).

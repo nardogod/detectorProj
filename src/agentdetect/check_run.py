@@ -38,6 +38,14 @@ class ArtifactPaths:
     pcap: Path | None = None
 
 
+@dataclass(frozen=True)
+class ProxyLine:
+    """One parsed proxy JSONL object with its 1-based file line number."""
+
+    line_no: int
+    record: dict[str, Any]
+
+
 def load_manifest(path: Path) -> RunManifest:
     """Load and validate a run manifest JSON file."""
     raw = json.loads(path.read_text(encoding="utf-8"))
@@ -67,13 +75,13 @@ def _try_load_manifest(path: Path, skip_run_id: str) -> RunManifest | None:
     return manifest
 
 
-def iter_proxy_records(path: Path) -> list[dict[str, Any]]:
+def iter_proxy_records(path: Path) -> list[ProxyLine]:
     """Parse JSONL proxy records; skip blank lines."""
-    records: list[dict[str, Any]] = []
+    records: list[ProxyLine] = []
     for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
         if not line.strip():
             continue
-        records.append(_parse_proxy_line(line, line_no))
+        records.append(ProxyLine(line_no, _parse_proxy_line(line, line_no)))
     return records
 
 
@@ -82,34 +90,38 @@ def _parse_proxy_line(line: str, line_no: int) -> dict[str, Any]:
     try:
         data = json.loads(line)
     except json.JSONDecodeError as exc:
-        msg = f"proxy.jsonl line {line_no}: invalid JSON"
+        msg = f"line {line_no}: invalid JSON"
         raise ValueError(msg) from exc
     if not isinstance(data, dict):
-        msg = f"proxy.jsonl line {line_no}: expected object"
+        msg = f"line {line_no}: expected object"
         raise ValueError(msg)
     return data
 
 
-def count_join(records: list[dict[str, Any]], manifest: RunManifest) -> JoinCounts:
+def count_join(records: list[ProxyLine], manifest: RunManifest) -> JoinCounts:
     """Count lines from source_ip inside vs outside the manifest window."""
     inside = 0
     outside = 0
     matching = 0
     target = str(manifest.source_ip)
-    for record in records:
-        if str(record.get("client_ip")) != target:
+    for item in records:
+        if str(item.record.get("client_ip")) != target:
             continue
         matching += 1
-        if _record_in_window(record, manifest.start_utc, manifest.end_utc):
+        if _record_in_window(item, manifest.start_utc, manifest.end_utc):
             inside += 1
         else:
             outside += 1
     return JoinCounts(matching_ip=matching, inside=inside, outside=outside)
 
 
-def _record_in_window(record: dict[str, Any], start: datetime, end: datetime) -> bool:
+def _record_in_window(item: ProxyLine, start: datetime, end: datetime) -> bool:
     """True when ts_request_ms falls inside [start, end] inclusive."""
-    stamp = _ms_to_utc(record.get("ts_request_ms"))
+    try:
+        stamp = _ms_to_utc(item.record.get("ts_request_ms"))
+    except ValueError as exc:
+        msg = f"line {item.line_no}: {exc}"
+        raise ValueError(msg) from exc
     return start <= stamp <= end
 
 
@@ -201,11 +213,11 @@ def _evaluate_run(
     details = [f"manifest: OK ({manifest.run_id})"]
     try:
         records = iter_proxy_records(paths.proxy_log)
+        counts = count_join(records, manifest)
     except (OSError, ValueError) as exc:
         details.append(f"proxy: FAIL ({exc})")
         details.append("FAIL")
         return CheckReport(False, tuple(details))
-    counts = count_join(records, manifest)
     details.append(
         f"join: ip={manifest.source_ip} matching={counts.matching_ip} "
         f"inside={counts.inside} outside={counts.outside}"
